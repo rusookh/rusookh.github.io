@@ -14,50 +14,99 @@
 <link rel="icon" href="icon-192.png">
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <style>
-  :root{--brand:#1d6b5c;--ink:#16313a;--paper:#f2f5f3;--line:#d9e1de;--muted:#5d6f72}
+  :root{--brand:#1d6b5c;--ink:#16313a;--paper:#f2f5f3;--line:#d9e1de;--muted:#5d6f72;--soft:#e2efea}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:Tahoma,"Segoe UI",sans-serif}
   .wrap{max-width:480px;margin:0 auto;padding:20px 16px}
   .brand{background:var(--brand);color:#fff;text-align:center;padding:14px;font-weight:700;font-size:1.2rem}
   .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
-  .btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;background:var(--brand);color:#fff;margin-top:10px;cursor:pointer}
-  .btn.soft{background:#e2efea;color:var(--brand)}
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;background:var(--brand);color:#fff;margin-top:12px;cursor:pointer}
+  .btn:disabled{opacity:.6}
   .names button{display:block;width:100%;text-align:right;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
-  .muted{color:var(--muted);font-size:.9rem;line-height:1.7}
+  .muted{color:var(--muted);font-size:.92rem;line-height:1.8}
+  .step{display:flex;gap:10px;align-items:flex-start;margin:10px 0;line-height:1.8}
+  .step b.n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--brand);display:flex;align-items:center;justify-content:center}
+  .icon{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--paper)}
+  .warn{background:#fff8e6;border:1px solid #ecd9a6;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:.92rem;line-height:1.8}
+  .link{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;margin-top:14px;cursor:pointer}
+  .screen{display:none}
   #app{position:fixed;inset:0;display:none;flex-direction:column}
-  #bar{display:none;background:#fff8e6;border-bottom:1px solid #ecd9a6;padding:8px 12px;font-size:.9rem;align-items:center;gap:8px}
-  #bar button{border:0;background:var(--brand);color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;white-space:nowrap}
-  #bar span{flex:1}
   iframe{flex:1;width:100%;border:0;background:var(--paper)}
-  ol{padding-right:20px;line-height:1.9}
+  .logo{display:block;width:72px;height:72px;border-radius:16px;margin:4px auto 10px}
+  h2{margin:0 0 6px;font-size:1.15rem;text-align:center}
 </style>
 </head>
 <body>
-<div id="setup">
+
+<!-- 1) التثبيت: أول ما يفتح الرابط من المتصفح -->
+<div class="screen" id="sInstall">
   <div class="brand">رسوخ</div>
   <div class="wrap">
-    <div class="card" id="pick">
-      <b>اختر اسمك مرة واحدة</b>
-      <p class="muted">حتى تصلك التذكيرات الخاصة بك.</p>
-      <div class="names" id="names"><p class="muted">جارٍ التحميل…</p></div>
-    </div>
-    <div class="card" id="ios" style="display:none">
-      <b>لتصلك الإشعارات على الآيفون</b>
-      <ol class="muted">
-        <li>افتح هذه الصفحة في متصفح سفاري.</li>
-        <li>اضغط زر المشاركة <b>⬆︎</b> في أسفل الشاشة.</li>
-        <li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم «إضافة».</li>
-        <li>افتح «رسوخ» من الشاشة الرئيسية، واضغط «تفعيل الإشعارات».</li>
-      </ol>
-      <button class="btn soft" id="skipIos">متابعة بدون إشعارات</button>
+    <div class="card">
+      <img class="logo" src="icon-192.png" alt="">
+      <h2>ثبّت تطبيق رسوخ على جوالك</h2>
+      <p class="muted" style="text-align:center;margin-top:0">التطبيق يعمل بعد تثبيته فقط، حتى يصلك تذكير الإتمام كل يوم.</p>
+
+      <div id="iosSafari" style="display:none">
+        <div class="step"><b class="n">1</b><span>اضغط زر المشاركة <span class="icon">⬆︎</span> في أسفل الشاشة (أو أعلاها في الآيباد).</span></div>
+        <div class="step"><b class="n">2</b><span>انزل واختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</span></div>
+        <div class="step"><b class="n">3</b><span>اضغط <b>«إضافة»</b>، ثم افتح <b>رسوخ</b> من الشاشة الرئيسية.</span></div>
+      </div>
+
+      <div id="iosOther" style="display:none">
+        <div class="warn">افتح هذا الرابط في متصفح <b>سفاري</b>، لأن التثبيت على الآيفون لا يتم إلا منه.<br>من الواتساب: اضغط الرابط مطولًا ثم «فتح في سفاري»، أو انسخ الرابط والصقه في سفاري:<br><b>rusookh.github.io</b></div>
+        <button class="btn" id="copyLink" type="button">نسخ الرابط</button>
+      </div>
+
+      <div id="android" style="display:none">
+        <button class="btn" id="installBtn" type="button" style="display:none">تثبيت التطبيق</button>
+        <div id="androidSteps">
+          <div class="step"><b class="n">1</b><span>افتح الرابط في <b>Chrome</b>، واضغط القائمة <span class="icon">⋮</span> أعلى الشاشة.</span></div>
+          <div class="step"><b class="n">2</b><span>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</span></div>
+          <div class="step"><b class="n">3</b><span>افتح <b>رسوخ</b> من الشاشة الرئيسية.</span></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
-<div id="app">
-  <div id="bar"><span>فعّل الإشعارات ليصلك تذكير الإتمام كل يوم</span><button id="enable">تفعيل الإشعارات</button></div>
-  <iframe id="site" title="رسوخ" allow="clipboard-write"></iframe>
+<!-- 2) اختيار الاسم -->
+<div class="screen" id="sName">
+  <div class="brand">رسوخ</div>
+  <div class="wrap">
+    <div class="card">
+      <b>اختر اسمك</b>
+      <p class="muted" style="margin:4px 0 10px">مرة واحدة فقط، حتى يصلك تذكيرك.</p>
+      <div class="names" id="names"><p class="muted">جارٍ التحميل…</p></div>
+    </div>
+  </div>
 </div>
+
+<!-- 3) تفعيل الإشعارات: لا يتقدم بدونه -->
+<div class="screen" id="sPush">
+  <div class="brand">رسوخ</div>
+  <div class="wrap">
+    <div class="card">
+      <img class="logo" src="icon-192.png" alt="">
+      <h2>فعّل الإشعارات</h2>
+      <p class="muted" style="text-align:center;margin-top:0">حتى يصلك تذكير الإتمام كل يوم. اضغط الزر ثم اختر <b>«السماح»</b>.</p>
+      <button class="btn" id="enable" type="button">تفعيل الإشعارات</button>
+      <div class="warn" id="denied" style="display:none">
+        رفضت الإشعارات من قبل، ولازم تسمح بها من إعدادات الجوال:<br>
+        <span id="deniedIos">الإعدادات ← الإشعارات ← <b>رسوخ</b> ← السماح بالإشعارات، ثم ارجع هنا واضغط الزر.</span>
+        <span id="deniedAnd">اضغط مطولًا على أيقونة <b>رسوخ</b> ← معلومات التطبيق ← الإشعارات ← تشغيل، ثم ارجع هنا واضغط الزر.</span>
+      </div>
+      <div class="warn" id="unsupported" style="display:none">
+        جوالك لا يدعم الإشعارات. في الآيفون حدّث النظام إلى iOS 16.4 أو أحدث.
+        <button class="btn" id="skipPush" type="button">متابعة بدون إشعارات</button>
+      </div>
+      <p class="muted" style="text-align:center">الاسم: <b id="who"></b> <button class="link" id="changeName" type="button">تغيير</button></p>
+    </div>
+  </div>
+</div>
+
+<!-- 4) الموقع -->
+<div id="app"><iframe id="site" title="رسوخ" allow="clipboard-write"></iframe></div>
 
 <script>
   var API = 'https://script.google.com/macros/s/AKfycbxcIpdzsk6apXaH47GS7UHoatbmS2xGWAerl81ukJMF_aSRe604IbXt464q-NhSQVax/exec';
@@ -65,69 +114,125 @@
   var SAFARI_ID = 'web.onesignal.auto.017f9378-7499-4b97-8d47-e55f2bb151c0';
   var KEY = 'rusookh-name';
 
+  function $(id) { return document.getElementById(id); }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
-  var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/.test(ua);
+  var isMobile = isIOS || isAndroid;
   var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var iosSafari = isIOS && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram|WhatsApp|Snapchat/.test(ua);
 
+  function show(id) {
+    ['sInstall', 'sName', 'sPush'].forEach(function (s) { $(s).style.display = s === id ? 'block' : 'none'; });
+    $('app').style.display = id === 'app' ? 'flex' : 'none';
+    if (id === 'app' && !$('site').src) $('site').src = API;
+  }
+
+  // ===== OneSignal =====
+  var OS = null, osReady;
   window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(function (OneSignal) {
-    return OneSignal.init({ appId: APP_ID, safari_web_id: SAFARI_ID, serviceWorkerPath: 'OneSignalSDKWorker.js', serviceWorkerParam: { scope: '/' } })
-      .then(function () {
-        var n = store(KEY); if (n) OneSignal.login(n);
-        refreshBar(OneSignal);
-        OneSignal.Notifications.addEventListener('permissionChange', function () { refreshBar(OneSignal); });
-      });
+  osReady = new Promise(function (resolve) {
+    OneSignalDeferred.push(function (OneSignal) {
+      return OneSignal.init({ appId: APP_ID, safari_web_id: SAFARI_ID, serviceWorkerPath: 'OneSignalSDKWorker.js', serviceWorkerParam: { scope: '/' } })
+        .then(function () { OS = OneSignal; var n = store(KEY); if (n) OneSignal.login(n); resolve(OneSignal); })
+        .catch(function () { resolve(null); });
+    });
+    setTimeout(function () { resolve(OS); }, 8000);
   });
 
-  function refreshBar(OneSignal) {
-    var supported = OneSignal.Notifications.isPushSupported();
-    var on = OneSignal.Notifications.permission && OneSignal.User.PushSubscription.optedIn;
-    document.getElementById('bar').style.display = supported && !on ? 'flex' : 'none';
+  function pushOn() {
+    return !!(OS && OS.Notifications.permission && OS.User.PushSubscription.optedIn);
   }
 
-  document.getElementById('enable').onclick = function () {
-    OneSignalDeferred.push(function (OneSignal) {
-      return OneSignal.Notifications.requestPermission().then(function () {
-        return OneSignal.User.PushSubscription.optIn();
-      }).then(function () {
-        var n = store(KEY); if (n) OneSignal.login(n);
-        refreshBar(OneSignal);
-      });
+  // ===== التسلسل =====
+  function route() {
+    if (isMobile && !standalone) return showInstall();
+    if (!store(KEY)) return showNames();
+    $('who').textContent = store(KEY);
+    osReady.then(function (OneSignal) {
+      if (!OneSignal || !OneSignal.Notifications.isPushSupported()) {
+        if (store('rusookh-skip')) return show('app');
+        $('enable').style.display = 'none'; $('unsupported').style.display = 'block';
+        return show('sPush');
+      }
+      if (pushOn()) return show('app');
+      if (Notification.permission === 'denied') showDenied();
+      show('sPush');
     });
+  }
+
+  function showInstall() {
+    if (isIOS) $(iosSafari ? 'iosSafari' : 'iosOther').style.display = 'block';
+    else $('android').style.display = 'block';
+    show('sInstall');
+  }
+
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferredPrompt = e;
+    $('installBtn').style.display = 'block';
+  });
+  $('installBtn').onclick = function () {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function () { deferredPrompt = null; });
+  };
+  window.addEventListener('appinstalled', function () {
+    $('androidSteps').innerHTML = '<p class="muted">تم التثبيت ✓ افتح <b>رسوخ</b> من الشاشة الرئيسية.</p>';
+    $('installBtn').style.display = 'none';
+  });
+  $('copyLink').onclick = function () {
+    var t = 'https://rusookh.github.io';
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+      $('copyLink').textContent = 'تم النسخ ✓';
+    }, function () { prompt('انسخ الرابط:', t); });
   };
 
-  function openApp() {
-    document.getElementById('setup').style.display = 'none';
-    document.getElementById('app').style.display = 'flex';
-    var f = document.getElementById('site'); if (!f.src) f.src = API;
-  }
-
-  function choose(name) {
-    store(KEY, name);
-    OneSignalDeferred.push(function (OneSignal) { return OneSignal.login(name); });
-    if (isIOS && !standalone) {
-      document.getElementById('pick').style.display = 'none';
-      document.getElementById('ios').style.display = 'block';
-    } else openApp();
-  }
-  document.getElementById('skipIos').onclick = openApp;
-
-  if (location.hash === '#change') { store(KEY, null); history.replaceState(null, '', location.pathname); }
-
-  if (store(KEY)) {
-    if (isIOS && !standalone) { document.getElementById('pick').style.display = 'none'; document.getElementById('ios').style.display = 'block'; }
-    else openApp();
-  } else {
+  function showNames() {
+    show('sName');
     fetch(API + '?api=names').then(function (r) { return r.json(); }).then(function (list) {
-      var box = document.getElementById('names'); box.innerHTML = '';
+      var box = $('names'); box.innerHTML = '';
       list.forEach(function (n) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = n;
-        b.onclick = function () { choose(n); }; box.appendChild(b);
+        b.onclick = function () {
+          store(KEY, n);
+          osReady.then(function (OneSignal) { if (OneSignal) OneSignal.login(n); });
+          route();
+        };
+        box.appendChild(b);
       });
     }).catch(function () {
-      document.getElementById('names').innerHTML = '<p class="muted">تعذّر التحميل، تأكد من الإنترنت ثم أعد فتح الصفحة.</p>';
+      $('names').innerHTML = '<p class="muted">تعذّر التحميل، تأكد من الإنترنت ثم أعد فتح التطبيق.</p>';
     });
   }
+
+  function showDenied() {
+    $('denied').style.display = 'block';
+    $(isIOS ? 'deniedAnd' : 'deniedIos').style.display = 'none';
+  }
+
+  $('enable').onclick = function () {
+    var btn = this; btn.disabled = true;
+    osReady.then(function (OneSignal) {
+      if (!OneSignal) { btn.disabled = false; return; }
+      return OneSignal.Notifications.requestPermission().then(function () {
+        if (!OneSignal.Notifications.permission) { showDenied(); return; }
+        return OneSignal.User.PushSubscription.optIn().then(function () {
+          OneSignal.login(store(KEY));
+          setTimeout(route, 800);
+        });
+      });
+    }).then(function () { btn.disabled = false; }, function () { btn.disabled = false; });
+  };
+  $('skipPush').onclick = function () { store('rusookh-skip', '1'); show('app'); };
+  $('changeName').onclick = function () { store(KEY, null); route(); };
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && $('sPush').style.display === 'block') route();
+  });
+
+  route();
 </script>
 </body>
 </html>
