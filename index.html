@@ -162,6 +162,7 @@
     if (n === (store(KEY) || '')) return;
     store(KEY, n || null);
     if (n) route();
+    else osReady.then(function (OneSignal) { if (OneSignal) OneSignal.logout(); });
   });
 
   function showInstall() {
