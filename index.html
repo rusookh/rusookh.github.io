@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رسوخ</title>
+<meta name="theme-color" content="#1d6b5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="رسوخ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<style>
+  :root{--brand:#1d6b5c;--ink:#16313a;--paper:#f2f5f3;--line:#d9e1de;--muted:#5d6f72}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:Tahoma,"Segoe UI",sans-serif}
+  .wrap{max-width:480px;margin:0 auto;padding:20px 16px}
+  .brand{background:var(--brand);color:#fff;text-align:center;padding:14px;font-weight:700;font-size:1.2rem}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;background:var(--brand);color:#fff;margin-top:10px;cursor:pointer}
+  .btn.soft{background:#e2efea;color:var(--brand)}
+  .names button{display:block;width:100%;text-align:right;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+  .muted{color:var(--muted);font-size:.9rem;line-height:1.7}
+  #app{position:fixed;inset:0;display:none;flex-direction:column}
+  #bar{display:none;background:#fff8e6;border-bottom:1px solid #ecd9a6;padding:8px 12px;font-size:.9rem;align-items:center;gap:8px}
+  #bar button{border:0;background:var(--brand);color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;white-space:nowrap}
+  #bar span{flex:1}
+  iframe{flex:1;width:100%;border:0;background:var(--paper)}
+  ol{padding-right:20px;line-height:1.9}
+</style>
+</head>
+<body>
+<div id="setup">
+  <div class="brand">رسوخ</div>
+  <div class="wrap">
+    <div class="card" id="pick">
+      <b>اختر اسمك مرة واحدة</b>
+      <p class="muted">حتى تصلك التذكيرات الخاصة بك.</p>
+      <div class="names" id="names"><p class="muted">جارٍ التحميل…</p></div>
+    </div>
+    <div class="card" id="ios" style="display:none">
+      <b>لتصلك الإشعارات على الآيفون</b>
+      <ol class="muted">
+        <li>افتح هذه الصفحة في متصفح سفاري.</li>
+        <li>اضغط زر المشاركة <b>⬆︎</b> في أسفل الشاشة.</li>
+        <li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم «إضافة».</li>
+        <li>افتح «رسوخ» من الشاشة الرئيسية، واضغط «تفعيل الإشعارات».</li>
+      </ol>
+      <button class="btn soft" id="skipIos">متابعة بدون إشعارات</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <div id="bar"><span>فعّل الإشعارات ليصلك تذكير الإتمام كل يوم</span><button id="enable">تفعيل الإشعارات</button></div>
+  <iframe id="site" title="رسوخ" allow="clipboard-write"></iframe>
+</div>
+
+<script>
+  var API = 'https://script.google.com/macros/s/AKfycbxcIpdzsk6apXaH47GS7UHoatbmS2xGWAerl81ukJMF_aSRe604IbXt464q-NhSQVax/exec';
+  var APP_ID = 'ONESIGNAL_APP_ID';
+  var KEY = 'rusookh-name';
+
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(function (OneSignal) {
+    return OneSignal.init({ appId: APP_ID, serviceWorkerPath: 'OneSignalSDKWorker.js', serviceWorkerParam: { scope: './' } })
+      .then(function () {
+        var n = store(KEY); if (n) OneSignal.login(n);
+        refreshBar(OneSignal);
+        OneSignal.Notifications.addEventListener('permissionChange', function () { refreshBar(OneSignal); });
+      });
+  });
+
+  function refreshBar(OneSignal) {
+    var supported = OneSignal.Notifications.isPushSupported();
+    var on = OneSignal.Notifications.permission && OneSignal.User.PushSubscription.optedIn;
+    document.getElementById('bar').style.display = supported && !on ? 'flex' : 'none';
+  }
+
+  document.getElementById('enable').onclick = function () {
+    OneSignalDeferred.push(function (OneSignal) {
+      return OneSignal.Notifications.requestPermission().then(function () {
+        return OneSignal.User.PushSubscription.optIn();
+      }).then(function () {
+        var n = store(KEY); if (n) OneSignal.login(n);
+        refreshBar(OneSignal);
+      });
+    });
+  };
+
+  function openApp() {
+    document.getElementById('setup').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    var f = document.getElementById('site'); if (!f.src) f.src = API;
+  }
+
+  function choose(name) {
+    store(KEY, name);
+    OneSignalDeferred.push(function (OneSignal) { return OneSignal.login(name); });
+    if (isIOS && !standalone) {
+      document.getElementById('pick').style.display = 'none';
+      document.getElementById('ios').style.display = 'block';
+    } else openApp();
+  }
+  document.getElementById('skipIos').onclick = openApp;
+
+  if (location.hash === '#change') { store(KEY, null); history.replaceState(null, '', location.pathname); }
+
+  if (store(KEY)) {
+    if (isIOS && !standalone) { document.getElementById('pick').style.display = 'none'; document.getElementById('ios').style.display = 'block'; }
+    else openApp();
+  } else {
+    fetch(API + '?api=names').then(function (r) { return r.json(); }).then(function (list) {
+      var box = document.getElementById('names'); box.innerHTML = '';
+      list.forEach(function (n) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = n;
+        b.onclick = function () { choose(n); }; box.appendChild(b);
+      });
+    }).catch(function () {
+      document.getElementById('names').innerHTML = '<p class="muted">تعذّر التحميل، تأكد من الإنترنت ثم أعد فتح الصفحة.</p>';
+    });
+  }
+</script>
+</body>
+</html>
