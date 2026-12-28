@@ -14,9 +14,11 @@
 <link rel="icon" href="icon-192.png">
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <style>
+  @font-face{font-family:"Plex";src:url("IBMPlexSansArabic-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+  @font-face{font-family:"Plex";src:url("IBMPlexSansArabic-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
   :root{--brand:#1d6b5c;--ink:#16313a;--paper:#f2f5f3;--line:#d9e1de;--muted:#5d6f72;--soft:#e2efea}
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:Tahoma,"Segoe UI",sans-serif}
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:"Plex",Tahoma,"Segoe UI",sans-serif}
   .wrap{max-width:480px;margin:0 auto;padding:20px 16px}
   .brand{background:var(--brand);color:#fff;text-align:center;padding:14px;font-weight:700;font-size:1.2rem}
   .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
@@ -70,18 +72,6 @@
   </div>
 </div>
 
-<!-- 2) اختيار الاسم -->
-<div class="screen" id="sName">
-  <div class="brand">رسوخ</div>
-  <div class="wrap">
-    <div class="card">
-      <b>اختر اسمك</b>
-      <p class="muted" style="margin:4px 0 10px">مرة واحدة فقط، حتى يصلك تذكيرك.</p>
-      <div class="names" id="names"><p class="muted">جارٍ التحميل…</p></div>
-    </div>
-  </div>
-</div>
-
 <!-- 3) تفعيل الإشعارات: لا يتقدم بدونه -->
 <div class="screen" id="sPush">
   <div class="brand">رسوخ</div>
@@ -100,7 +90,7 @@
         جوالك لا يدعم الإشعارات. في الآيفون حدّث النظام إلى iOS 16.4 أو أحدث.
         <button class="btn" id="skipPush" type="button">متابعة بدون إشعارات</button>
       </div>
-      <p class="muted" style="text-align:center">الاسم: <b id="who"></b> <button class="link" id="changeName" type="button">تغيير</button></p>
+      <p class="muted" style="text-align:center">الاسم: <b id="who"></b></p>
     </div>
   </div>
 </div>
@@ -124,7 +114,7 @@
   var iosSafari = isIOS && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram|WhatsApp|Snapchat/.test(ua);
 
   function show(id) {
-    ['sInstall', 'sName', 'sPush'].forEach(function (s) { $(s).style.display = s === id ? 'block' : 'none'; });
+    ['sInstall', 'sPush'].forEach(function (s) { $(s).style.display = s === id ? 'block' : 'none'; });
     $('app').style.display = id === 'app' ? 'flex' : 'none';
     if (id === 'app' && !$('site').src) $('site').src = API;
   }
@@ -146,21 +136,33 @@
   }
 
   // ===== التسلسل =====
+  // الاسم يأتي من الموقع نفسه بعد دخول الطالب برقمه السري (رسالة rusookhName)
   function route() {
     if (isMobile && !standalone) return showInstall();
-    if (!store(KEY)) return showNames();
-    $('who').textContent = store(KEY);
+    var n = store(KEY);
+    if (!n) return show('app');
+    $('who').textContent = n;
     osReady.then(function (OneSignal) {
       if (!OneSignal || !OneSignal.Notifications.isPushSupported()) {
         if (store('rusookh-skip')) return show('app');
         $('enable').style.display = 'none'; $('unsupported').style.display = 'block';
         return show('sPush');
       }
+      OneSignal.login(n);
       if (pushOn()) return show('app');
       if (Notification.permission === 'denied') showDenied();
       show('sPush');
     });
   }
+
+  window.addEventListener('message', function (e) {
+    if (!/googleusercontent\.com$|script\.google\.com$/.test(new URL(e.origin).hostname)) return;
+    if (!e.data || typeof e.data.rusookhName !== 'string') return;
+    var n = e.data.rusookhName;
+    if (n === (store(KEY) || '')) return;
+    store(KEY, n || null);
+    if (n) route();
+  });
 
   function showInstall() {
     if (isIOS) $(iosSafari ? 'iosSafari' : 'iosOther').style.display = 'block';
@@ -189,24 +191,6 @@
     }, function () { prompt('انسخ الرابط:', t); });
   };
 
-  function showNames() {
-    show('sName');
-    fetch(API + '?api=names').then(function (r) { return r.json(); }).then(function (list) {
-      var box = $('names'); box.innerHTML = '';
-      list.forEach(function (n) {
-        var b = document.createElement('button'); b.type = 'button'; b.textContent = n;
-        b.onclick = function () {
-          store(KEY, n);
-          osReady.then(function (OneSignal) { if (OneSignal) OneSignal.login(n); });
-          route();
-        };
-        box.appendChild(b);
-      });
-    }).catch(function () {
-      $('names').innerHTML = '<p class="muted">تعذّر التحميل، تأكد من الإنترنت ثم أعد فتح التطبيق.</p>';
-    });
-  }
-
   function showDenied() {
     $('denied').style.display = 'block';
     $(isIOS ? 'deniedAnd' : 'deniedIos').style.display = 'none';
@@ -226,7 +210,6 @@
     }).then(function () { btn.disabled = false; }, function () { btn.disabled = false; });
   };
   $('skipPush').onclick = function () { store('rusookh-skip', '1'); show('app'); };
-  $('changeName').onclick = function () { store(KEY, null); route(); };
 
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && $('sPush').style.display === 'block') route();
