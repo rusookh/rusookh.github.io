@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>رسوخ - الإدارة</title>
+<meta name="theme-color" content="#16313a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="إدارة رسوخ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  @font-face{font-family:"Plex";src:url("../IBMPlexSansArabic-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+  @font-face{font-family:"Plex";src:url("../IBMPlexSansArabic-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+  :root{--brand:#16313a;--ink:#16313a;--paper:#f2f5f3;--line:#d9e1de;--muted:#5d6f72}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:"Plex",Tahoma,sans-serif}
+  .wrap{max-width:480px;margin:0 auto;padding:20px 16px}
+  .brand{background:var(--brand);color:#fff;text-align:center;padding:14px;font-weight:700;font-size:1.15rem}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+  .logo{display:block;width:72px;height:72px;border-radius:16px;margin:4px auto 10px}
+  h2{margin:0 0 6px;font-size:1.1rem;text-align:center}
+  .muted{color:var(--muted);font-size:.92rem;line-height:1.8}
+  .step{display:flex;gap:10px;margin:10px 0;line-height:1.8}
+  .step b.n{flex:none;width:28px;height:28px;border-radius:50%;background:#e6ecef;display:flex;align-items:center;justify-content:center}
+  input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;font:inherit;text-align:center;margin-top:10px}
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;background:var(--brand);color:#fff;margin-top:12px;cursor:pointer}
+  .err{color:#b3412e;font-size:.9rem;text-align:center;min-height:1.4em;margin:8px 0 0}
+  .screen{display:none}
+  #app{position:fixed;inset:0;display:none}
+  iframe{width:100%;height:100%;border:0;background:var(--paper)}
+</style>
+</head>
+<body>
+<div class="screen" id="sInstall">
+  <div class="brand">رسوخ - الإدارة</div>
+  <div class="wrap"><div class="card">
+    <img class="logo" src="icon-192.png" alt="">
+    <h2>ثبّت تطبيق الإدارة على جوالك</h2>
+    <div id="ios" style="display:none">
+      <div class="step"><b class="n">1</b><span>من <b>سفاري</b> اضغط زر المشاركة ⬆︎.</span></div>
+      <div class="step"><b class="n">2</b><span>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم «إضافة».</span></div>
+      <div class="step"><b class="n">3</b><span>افتح <b>إدارة رسوخ</b> من الشاشة الرئيسية.</span></div>
+    </div>
+    <div id="android" style="display:none">
+      <button class="btn" id="installBtn" type="button" style="display:none">تثبيت التطبيق</button>
+      <div class="step"><b class="n">1</b><span>من <b>Chrome</b> اضغط القائمة ⋮.</span></div>
+      <div class="step"><b class="n">2</b><span>اختر <b>«تثبيت التطبيق»</b> أو «إضافة إلى الشاشة الرئيسية».</span></div>
+    </div>
+  </div></div>
+</div>
+
+<div class="screen" id="sKey">
+  <div class="brand">رسوخ - الإدارة</div>
+  <div class="wrap"><div class="card">
+    <img class="logo" src="icon-192.png" alt="">
+    <h2>مفتاح الإدارة</h2>
+    <p class="muted" style="text-align:center;margin:0">يُكتب مرة واحدة على هذا الجهاز.</p>
+    <input id="key" type="password" autocomplete="off" placeholder="المفتاح">
+    <button class="btn" id="save" type="button">دخول</button>
+    <p class="err" id="err"></p>
+  </div></div>
+</div>
+
+<div id="app"><iframe id="site" title="إدارة رسوخ"></iframe></div>
+
+<script>
+  var API = 'https://script.google.com/macros/s/AKfycbxcIpdzsk6apXaH47GS7UHoatbmS2xGWAerl81ukJMF_aSRe604IbXt464q-NhSQVax/exec';
+  var K = 'rusookh-admin-key';
+  function $(id) { return document.getElementById(id); }
+  function store(v) { try { if (v === undefined) return localStorage.getItem(K); if (v === null) localStorage.removeItem(K); else localStorage.setItem(K, v); } catch (e) { return null; } }
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/.test(ua);
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+  function show(id) {
+    ['sInstall', 'sKey'].forEach(function (s) { $(s).style.display = s === id ? 'block' : 'none'; });
+    $('app').style.display = id === 'app' ? 'block' : 'none';
+  }
+  function open() {
+    $('site').src = API + '?page=admin&key=' + encodeURIComponent(store());
+    show('app');
+  }
+  function route() {
+    if ((isIOS || isAndroid) && !standalone) {
+      $(isIOS ? 'ios' : 'android').style.display = 'block';
+      return show('sInstall');
+    }
+    if (location.hash === '#reset') { store(null); history.replaceState(null, '', location.pathname); }
+    store() ? open() : show('sKey');
+  }
+  $('save').onclick = function () {
+    var v = $('key').value.trim();
+    if (!v) { $('err').textContent = 'اكتب المفتاح'; return; }
+    store(v); open();
+  };
+  $('key').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('save').click(); });
+
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredPrompt = e; $('installBtn').style.display = 'block'; });
+  $('installBtn').onclick = function () { if (deferredPrompt) deferredPrompt.prompt(); };
+
+  route();
+</script>
+</body>
+</html>
