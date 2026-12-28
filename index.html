@@ -61,7 +61,8 @@
 
 <script>
   var API = 'https://script.google.com/macros/s/AKfycbxcIpdzsk6apXaH47GS7UHoatbmS2xGWAerl81ukJMF_aSRe604IbXt464q-NhSQVax/exec';
-  var APP_ID = 'ONESIGNAL_APP_ID';
+  var APP_ID = '03b45c15-1146-4273-9762-45c790767938';
+  var SAFARI_ID = 'web.onesignal.auto.017f9378-7499-4b97-8d47-e55f2bb151c0';
   var KEY = 'rusookh-name';
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -70,7 +71,7 @@
 
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(function (OneSignal) {
-    return OneSignal.init({ appId: APP_ID, serviceWorkerPath: 'OneSignalSDKWorker.js', serviceWorkerParam: { scope: './' } })
+    return OneSignal.init({ appId: APP_ID, safari_web_id: SAFARI_ID, serviceWorkerPath: 'rusookh/OneSignalSDKWorker.js', serviceWorkerParam: { scope: '/rusookh/' } })
       .then(function () {
         var n = store(KEY); if (n) OneSignal.login(n);
         refreshBar(OneSignal);
