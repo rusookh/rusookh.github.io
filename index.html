@@ -71,7 +71,7 @@
 
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(function (OneSignal) {
-    return OneSignal.init({ appId: APP_ID, safari_web_id: SAFARI_ID, serviceWorkerPath: 'rusookh/OneSignalSDKWorker.js', serviceWorkerParam: { scope: '/rusookh/' } })
+    return OneSignal.init({ appId: APP_ID, safari_web_id: SAFARI_ID, serviceWorkerPath: 'OneSignalSDKWorker.js', serviceWorkerParam: { scope: '/' } })
       .then(function () {
         var n = store(KEY); if (n) OneSignal.login(n);
         refreshBar(OneSignal);
